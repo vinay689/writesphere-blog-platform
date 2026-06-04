@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}WriteSphere - Share Your Story{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center mb-5" data-aos="fade-down">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="display-2 fw-bold mb-4" style="line-height: 1.1;">Publish your passions, your way</h1>
+            <p class="lead text-muted mb-5 px-md-5">Join the world's most elegant community for writers and readers. Create a beautiful blog that reflects your unique voice.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'register' %}" class="btn btn-primary shadow-lg">Start Writing</a>
+                <a href="{% url 'explore' %}" class="btn btn-outline-dark rounded-pill px-4">Browse Stories</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row gx-lg-5 mb-5">
+    <!-- Main Content -->
+    <div class="col-lg-8 mb-5 mb-lg-0">
+        <h2 class="fw-bold mb-5 d-flex align-items-center" data-aos="fade-right">
+            <span class="me-3">Latest Stories</span>
+            <div class="flex-grow-1 border-top opacity-10"></div>
+        </h2>
+        
+        {% for post in posts %}
+        <div class="card mb-5 overflow-hidden border-0" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+            <div class="row g-0 align-items-center">
+                {% if post.cover_image %}
+                <div class="col-md-5">
+                    <div class="hover-zoom">
+                        <img src="{{ post.cover_image.url }}" class="img-fluid h-100 w-100" style="min-height: 280px; object-fit: cover;" alt="{{ post.title }}">
+                    </div>
+                </div>
+                {% endif %}
+                <div class="col-md-{% if post.cover_image %}7{% else %}12{% endif %}">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="mb-3">
+                            <span class="badge-premium">{{ post.category.title }}</span>
+                            <span class="text-muted ms-2 small">{{ post.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <h2 class="fw-bold mb-3"><a href="{% url 'post_detail' post.slug %}" class="text-decoration-none text-dark hover-primary">{{ post.title }}</a></h2>
+                        <p class="text-muted mb-4 fs-6">{{ post.content|striptags|truncatewords:25 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary-subtle text-primary rounded-circle p-2 me-2">
+                                    <i class="fas fa-user-edit small"></i>
+                                </div>
+                                <span class="small fw-bold text-dark">{{ post.author.first_name }}</span>
+                            </div>
+                            <div class="small text-muted d-flex gap-3">
+                                <span><i class="far fa-heart me-1"></i> {{ post.likes.count }}</span>
+                                <span><i class="far fa-clock me-1"></i> {{ post.reading_time }}m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="fas fa-feather fa-3x text-muted mb-3 opacity-25"></i>
+            <p class="lead text-muted">The ink is dry... for now. Start writing!</p>
+        </div>
+        {% endfor %}
+
+        {% if posts.count >= 5 %}
+        <div class="text-center mt-5 mb-5" data-aos="fade-up">
+            <a href="{% url 'explore' %}" class="btn btn-outline-primary rounded-pill px-5 py-3 fw-bold">Explore All Stories <i class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4 ps-lg-5">
+        <div class="sidebar-inner">
+            <div class="card p-5 mb-5 border-0 shadow-sm" style="background: var(--sidebar-bg); min-height: 250px;">
+                <h5 class="fw-bold mb-4">Trending Topics</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for category in all_categories %}
+                    <a href="{% url 'explore' %}?category={{ category.slug }}" class="btn btn-white btn-sm rounded-pill shadow-sm px-3 py-2 border-0">{{ category.title }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card p-5 border-0 shadow-sm mb-5" style="background: var(--sidebar-bg);">
+                <h5 class="fw-bold mb-4">Top Minds</h5>
+                {% for author in authors %}
+                <div class="d-flex align-items-center mb-4">
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 45px; height: 45px; font-weight: bold; background: var(--primary-gradient) !important;">
+                        {{ author.first_name|first }}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0 fw-bold">{{ author.first_name }}</h6>
+                        <small class="text-muted">{{ author.posts.count }} stories</small>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm rounded-pill px-3">Follow</button>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-4 p-3 rounded-4 bg-primary text-white text-center shadow-lg">
+                <i class="fas fa-rocket fa-2x mb-3"></i>
+                <h6>Ready to share?</h6>
+                <p class="small opacity-75">Your words matter. Start your journey today.</p>
+                <a href="{% url 'post_create' %}" class="btn btn-light btn-sm rounded-pill w-100 fw-bold">Write Story</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .btn-white { background: white; transition: all 0.3s; }
+    .btn-white:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .hover-primary:hover { color: #6366f1 !important; }
+    .hover-zoom img { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card:hover .hover-zoom img { transform: scale(1.1); }
+</style>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Story{% else %}New Story{% endif %} - WriteSphere{% endblock %}
+
+{% block extra_css %}
+{{ form.media }}
+<style>
+    .editor-container {
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.05);
+        padding: 3rem;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 10;
+        transition: background-color 0.3s ease;
+    }
+    .ck-editor__editable_inline {
+        min-height: 500px;
+        border: none !important;
+        padding: 0 2rem !important;
+        font-size: 1.2rem !important;
+    }
+    .ck.ck-toolbar {
+        border: none !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        background: white !important;
+        padding: 0.5rem !important;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    .form-control-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem;
+        font-weight: 800;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 0;
+        margin-bottom: 2rem;
+        transition: all 0.3s;
+        background: transparent;
+    }
+    .form-control-title:focus {
+        box-shadow: none;
+        border-bottom-color: #6366f1;
+        outline: none;
+    }
+    .file-upload-wrapper {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: #f9fafb;
+        border: 2px dashed #e5e7eb;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    .file-upload-wrapper:hover {
+        border-color: #6366f1;
+        background: #f5f3ff;
+    }
+
+    /* Dark Mode Support */
+    [data-theme="dark"] .editor-container {
+        background: #1f2937 !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    [data-theme="dark"] .form-control-title {
+        color: #f3f4f6 !important;
+    }
+    [data-theme="dark"] .form-control-title::placeholder {
+        color: #6b7280 !important;
+    }
+    [data-theme="dark"] .ck.ck-toolbar,
+    [data-theme="dark"] .ck.ck-editor__main .ck-editor__editable {
+        background: #1f2937 !important;
+        color: #f3f4f6 !important;
+        border-color: #374151 !important;
+    }
+    [data-theme="dark"] .ck.ck-toolbar {
+        border-bottom: 1px solid #374151 !important;
+    }
+    [data-theme="dark"] .file-upload-wrapper {
+        background: #374151 !important;
+        border-color: #4b5563 !important;
+    }
+    [data-theme="dark"] .file-upload-wrapper:hover {
+        background: #4b5563 !important;
+        border-color: #818cf8 !important;
+    }
+    [data-theme="dark"] .text-muted {
+        color: #9ca3af !important;
+    }
+    [data-theme="dark"] .form-select {
+        background-color: #1f2937 !important;
+        color: #f3f4f6 !important;
+        border-color: #374151 !important;
+    }
+    [data-theme="dark"] .form-select option {
+        background-color: #1f2937 !important;
+        color: #f3f4f6 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center bg-dark text-white pt-5 rounded-5 mb-0" style="padding-bottom: 3rem;">
+    <div data-aos="fade-down">
+        <span class="badge bg-primary rounded-pill mb-3 px-3 py-2">Editor Mode</span>
+        <h1 class="display-4 fw-bold mb-0">{% if form.instance.pk %}Refine Your Masterpiece{% else %}Draft Your Next Story{% endif %}</h1>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="editor-container border" data-aos="fade-up">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Title -->
+                <div class="mb-4">
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+                </div>
+
+                <div class="row mb-5 align-items-center">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-uppercase small text-muted mb-2">Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-uppercase small text-muted mb-2">Tags</label>
+                        {{ form.tags }}
+                    </div>
+                </div>
+
+                <!-- Cover Image -->
+                <div class="mb-5">
+                    <label class="form-label fw-bold text-uppercase small text-muted mb-3">Feature Image</label>
+                    <div class="file-upload-wrapper">
+                        <div class="text-center">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <p class="mb-0 text-muted">Click to upload a high-resolution cover image</p>
+                            <div class="mt-2 opacity-50">
+                                {{ form.cover_image }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="mb-5">
+                    {{ form.content }}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-5 border-top">
+                    <a href="{% url 'index' %}" class="btn btn-link text-muted text-decoration-none">Discard Draft</a>
+                    <button type="submit" class="btn btn-primary px-5 py-3 shadow-lg">
+                        <i class="fas fa-paper-plane me-2"></i> Publish to WriteSphere
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Advanced UI Tweaks
+    document.addEventListener('DOMContentLoaded', function() {
+        const titleInput = document.querySelector('input[name="title"]');
+        titleInput.classList.add('form-control-title');
+        titleInput.placeholder = "Title of your story...";
+
+        const selects = document.querySelectorAll('select');
+        selects.forEach(s => s.classList.add('form-select', 'rounded-pill', 'py-2', 'px-3'));
+    });
+</script>
+{% endblock %}
